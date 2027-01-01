@@ -3,18 +3,28 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
 import { ExternalLink, X } from "lucide-react";
 
-import PROJECT_IMG_1 from "../../assets/images/PROJECT_IMG_1.png";
+import HC_HOME from "../../assets/images/HC_HOME.png";
+import HC_DOCTORS from "../../assets/images/HC_DOCTORS.png";
+import HC_FIND_DOCTOR from "../../assets/images/HC_FIND_DOCTOR.png";
 import PROJECT_RESUME_OPTIMIZER from "../../assets/images/PROJECT_RESUME_OPTIMIZER.png";
 import PROJECT_FOODIE from "../../assets/images/PROJECT_FOODIE.png";
 
 const PROJECTS = [
   {
     id: 1,
-    title: "Health-Connect",
+    title: "Health Connect",
     description:
-      "A website where patients can find doctors, book appointments, consult online and keep their health records in one place. It works well on mobile and desktop.",
-    image: PROJECT_IMG_1,
-    tags: ["HTML", "CSS", "JavaScript", "React", "Tailwind"],
+      "A full-stack clinic booking app. Patients browse departments, pick a doctor, see real free slots, then book and pay for a clinic or video visit. Doctors and admins each get their own dashboard.",
+    image: HC_HOME,
+    gallery: [HC_HOME, HC_DOCTORS, HC_FIND_DOCTOR],
+    highlights: [
+      "Live slot picker, waitlist, cancellations and calendar (.ics) invites",
+      "Online payments with Razorpay, including refunds and webhook checks",
+      "Health records upload, PDF prescriptions and family member profiles",
+      "Doctor portal for appointments and leaves; admin panel for doctors, reviews, stats and audit log",
+      "JWT login with email verification and password reset, plus API tests",
+    ],
+    tags: ["React", "Vite", "Node.js", "Express", "MongoDB", "Razorpay"],
     liveUrl: "https://healthconnectapp1.netlify.app/",
     githubUrl: "https://github.com/muktaa20/Health-Connect",
   },
@@ -46,8 +56,10 @@ const Tag = ({ children }) => (
 
 export default function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [activeImage, setActiveImage] = useState(null);
 
   useEffect(() => {
+    setActiveImage(null);
     if (!selectedProject) return;
     const onKey = (e) => e.key === "Escape" && setSelectedProject(null);
     document.body.style.overflow = "hidden";
@@ -139,13 +151,33 @@ export default function ProjectsSection() {
                 <X size={20} />
               </button>
 
-              <div className="mb-6 flex h-72 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-white/5 dark:bg-white/[0.02]">
+              <div className="mb-3 flex h-72 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-white/5 dark:bg-white/[0.02]">
                 <img
-                  src={selectedProject.image}
+                  src={activeImage || selectedProject.image}
                   alt={`${selectedProject.title} preview`}
                   className="max-h-full max-w-full rounded-lg object-contain"
                 />
               </div>
+
+              {selectedProject.gallery && (
+                <div className="mb-6 flex gap-3">
+                  {selectedProject.gallery.map((img, i) => (
+                    <button
+                      key={img}
+                      onClick={() => setActiveImage(img)}
+                      aria-label={`Show screenshot ${i + 1}`}
+                      className={`h-16 flex-1 overflow-hidden rounded-lg border-2 transition ${
+                        (activeImage || selectedProject.image) === img
+                          ? "border-blue-500"
+                          : "border-transparent opacity-70 hover:opacity-100"
+                      }`}
+                    >
+                      <img src={img} alt="" className="h-full w-full object-cover object-top" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {!selectedProject.gallery && <div className="mb-3" />}
 
               <h2 className="mb-3 text-2xl font-bold text-slate-900 dark:text-white">
                 {selectedProject.title}
@@ -153,6 +185,14 @@ export default function ProjectsSection() {
               <p className="mb-6 leading-relaxed text-slate-600 dark:text-slate-400">
                 {selectedProject.description}
               </p>
+
+              {selectedProject.highlights && (
+                <ul className="mb-6 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-600 marker:text-blue-500 dark:text-slate-400">
+                  {selectedProject.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
+              )}
 
               <div className="mb-8 flex flex-wrap gap-2">
                 {selectedProject.tags.map((tag) => (
